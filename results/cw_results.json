@@ -1,0 +1,13 @@
+{
+    "c": 1,
+    "kappa": 0,
+    "steps": 50,
+    "lr": 0.01,
+    "norm": "L2",
+    "test_size": 10000,
+    "results": {
+        "SmallCNN": 0.0009,
+        "ResNet18": 0.0012,
+        "VGG11": 0.003
+    }
+}

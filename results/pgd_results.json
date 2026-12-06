@@ -1,0 +1,12 @@
+{
+    "epsilon": 0.03137254901960784,
+    "alpha": 0.00784313725490196,
+    "steps": 10,
+    "random_start": true,
+    "seed": 42,
+    "results": {
+        "SmallCNN": 0.0,
+        "ResNet18": 0.0,
+        "VGG11": 0.002
+    }
+}

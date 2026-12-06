@@ -1,0 +1,7 @@
+{
+    "test_loss": 2.151590278625488,
+    "clean_accuracy": 0.3285,
+    "fgsm_accuracy": 0.1829,
+    "pgd_accuracy": 0.137,
+    "cw_accuracy": 0.2627
+}

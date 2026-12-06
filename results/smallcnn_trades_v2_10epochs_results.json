@@ -1,0 +1,13 @@
+{
+    "learning_rate": 0.0001,
+    "beta": 3,
+    "epochs": 10,
+    "epsilon": 0.03137254901960784,
+    "alpha": 0.00784313725490196,
+    "training_attack_steps": 3,
+    "test_loss": 1.6117930519104005,
+    "clean_accuracy": 0.5914,
+    "fgsm_accuracy": 0.1738,
+    "pgd_accuracy": 0.0924,
+    "cw_accuracy": 0.2546
+}
