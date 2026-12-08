@@ -19,20 +19,28 @@ from reliability.focal_loss import FocalLoss
 
 
 def run(train_loader, val_loader, test_loader):
+    for gamma in [0, 1, 2, 3]:
+        run_single(train_loader, val_loader, test_loader, gamma)
+
+
+def run_single(train_loader, val_loader, test_loader, FOCAL_GAMMA):
     random.seed(SEED)
     np.random.seed(SEED)
     torch.manual_seed(SEED)
     torch.cuda.manual_seed_all(SEED)
+    train_loader.sampler.generator = torch.Generator().manual_seed(SEED)
+    train_loader.generator = torch.Generator().manual_seed(SEED)
 
-    FOCAL_GAMMA = 2
+    experiment_name = f"smallcnn_focal_gamma{FOCAL_GAMMA}"
     FOCAL_EPOCHS = 10
     FOCAL_LR = 0.001
 
     focal_model = SmallCNN().to(device)
 
-    focal_criterion = FocalLoss(
-        gamma=FOCAL_GAMMA
-    )
+    if FOCAL_GAMMA == 0:
+        focal_criterion = nn.CrossEntropyLoss()
+    else:
+        focal_criterion = FocalLoss(gamma=FOCAL_GAMMA)
 
     focal_optimizer = optim.Adam(
         focal_model.parameters(),
@@ -98,11 +106,11 @@ def run(train_loader, val_loader, test_loader):
 
     torch.save(
         focal_model.state_dict(),
-        WEIGHTS_DIR / "smallcnn_focal_weights.pth"
+        WEIGHTS_DIR / f"{experiment_name}_weights.pth"
     )
 
     with open(
-        RESULTS_DIR / "smallcnn_focal_history.json",
+        RESULTS_DIR / f"{experiment_name}_history.json",
         "w"
     ) as file:
 
@@ -124,7 +132,7 @@ def run(train_loader, val_loader, test_loader):
         N_BINS
     )
 
-    print("SmallCNN — Focal Loss")
+    print(experiment_name)
     print("-" * 40)
 
     print(f"Accuracy: {focal_calibration['accuracy']:.2%}")
@@ -146,7 +154,7 @@ def run(train_loader, val_loader, test_loader):
 
     print(f"Temperature: {focal_temperature:.4f}")
 
-    print("\nFocal Loss + Temperature Scaling")
+    print(f"{experiment_name} + Temperature Scaling")
     print("-" * 40)
 
     print(f"Accuracy: {focal_calibrated['accuracy']:.2%}")
@@ -179,12 +187,12 @@ def run(train_loader, val_loader, test_loader):
         ax.legend()
         ax.grid(alpha=0.3)
 
-    fig.suptitle("SmallCNN — Focal Loss")
+    fig.suptitle(experiment_name)
 
     plt.tight_layout()
 
     plt.savefig(
-        PLOTS_DIR / "SmallCNN_Focal_history.png",
+        PLOTS_DIR / f"{experiment_name}_history.png",
         dpi=300,
         bbox_inches="tight"
     )
@@ -195,12 +203,12 @@ def run(train_loader, val_loader, test_loader):
     plot_reliability(
         focal_calibration,
         focal_calibrated,
-        "SmallCNN_Focal"
+        experiment_name
     )
 
     focal_results = {
         "model": "SmallCNN",
-        "loss_function": "Focal Loss",
+        "loss_function": "CrossEntropyLoss" if FOCAL_GAMMA == 0 else "Focal Loss",
         "gamma": FOCAL_GAMMA,
         "epochs": FOCAL_EPOCHS,
         "learning_rate": FOCAL_LR,
@@ -214,7 +222,7 @@ def run(train_loader, val_loader, test_loader):
     }
 
     with open(
-        RESULTS_DIR / "smallcnn_focal_results.json",
+        RESULTS_DIR / f"{experiment_name}_results.json",
         "w"
     ) as file:
 
